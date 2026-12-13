@@ -1,0 +1,60 @@
+{
+  "name": "dsh-search-bridge",
+  "version": "0.1.0",
+  "description": "Turn DeepSeek Harness (dsh) into a keyless external search hub for Antigravity, Claude Code, Codex & Cursor — adds DBLP author-position lookup, Chinese university/CAS faculty probing, MCP server, CLI, and DSH headless/migration scripts.",
+  "license": "MIT",
+  "author": "Albert-Zhip",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Albert-Zhip/dsh-search-bridge.git"
+  },
+  "homepage": "https://github.com/Albert-Zhip/dsh-search-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/Albert-Zhip/dsh-search-bridge/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./mcp": "./mcp/server.mjs",
+    "./cli": "./bin/cli.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-search-bridge-mcp": "mcp/server.mjs",
+    "dsh-search-bridge": "bin/cli.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.1-rc.2 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mcp",
+    "dblp",
+    "academic-search",
+    "web-search",
+    "search-bridge"
+  ],
+  "files": [
+    "lib",
+    "mcp",
+    "bin",
+    "scripts",
+    "templates",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

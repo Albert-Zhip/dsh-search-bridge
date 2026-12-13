@@ -1,0 +1,27 @@
+# Template for $DSH_HOME/profiles/headless/cordis.patch.yml
+# Enables DeepSeek account reuse in headless mode, mounts @fffangchenghao/dsh-web-search
+# as the default search/fetch provider, and pins cacheFile inside DSH_HOME so C:\Users\<you>\.dsh is not recreated.
+
+- id: credentials
+  disabled: false
+
+- id: authorization
+  disabled: false
+
+- id: deepseek-account
+  disabled: false
+
+- id: agent-default-model
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+
+- id: web
+  config:
+    searchProvider: bing
+    fetchProvider: http-proxy
+
+- id: web-search-bing
+  config:
+    # Replace with your actual $DSH_HOME path
+    cacheFile: D:\DSH-data\cache\dsh-web-search\cache.json

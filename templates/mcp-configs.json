@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "dsh-search-bridge": {
+      "command": "node",
+      "args": [
+        "<DSH_HOME>/profiles/headless/node_modules/dsh-search-bridge/mcp/server.mjs"
+      ]
+    },
+    "dsh-web-search": {
+      "command": "node",
+      "args": [
+        "<DSH_HOME>/profiles/headless/node_modules/@fffangchenghao/dsh-web-search/mcp/server.mjs"
+      ]
+    }
+  }
+}

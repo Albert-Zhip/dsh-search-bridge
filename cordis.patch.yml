@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-search-bridge
+      name: 'dsh-search-bridge'
+      config: {}

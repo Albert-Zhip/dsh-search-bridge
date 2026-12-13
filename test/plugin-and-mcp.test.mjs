@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
-import {apply} from '../lib/index.js';
+import {apply, inject} from '../lib/index.js';
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 
-test('DSH Cordis apply() registers tools, uses fallback names on collision, and renders DSH content parts', () => {
+test('DSH Cordis apply() declares tools inject, registers tools, uses fallback names on collision, and renders DSH content parts', () => {
+  assert.deepEqual(inject, ['tools']);
   const registered = new Map();
   const disposed = [];
   const effects = [];
@@ -25,6 +26,7 @@ test('DSH Cordis apply() registers tools, uses fallback names on collision, and 
   };
 
   const ctx = {
+    tools,
     get: service => service === 'tools' ? tools : undefined,
     effect: fn => effects.push(fn)
   };

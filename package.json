@@ -1,6 +1,6 @@
 {
   "name": "dsh-search-bridge",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Turn DeepSeek Harness (dsh) into a keyless external search hub for Antigravity, Claude Code, Codex & Cursor — adds DBLP author-position lookup, Chinese university/CAS faculty probing, MCP server, CLI, and DSH headless/migration scripts.",
   "license": "MIT",
   "author": "Albert-Zhip",
@@ -26,7 +26,7 @@
   },
   "engines": {
     "node": ">=22.0.0",
-    "dsh": ">=0.2.1-rc.2 <0.3.0"
+    "dsh": ">=0.2.1-rc.2 <0.4.0-0"
   },
   "dsh": {
     "bundle": {

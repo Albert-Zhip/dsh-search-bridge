@@ -24,9 +24,11 @@ flowchart LR
 
 ### 核心能力
 
-1. **原创 DSH 插件 + 零依赖 MCP Server + CLI（三合一形态）**
-   - **`dblp_author_papers`**：直连 DBLP 官方免 Key API（遇到 DBLP 限流或人机校验时自动无缝回退至 **OpenAlex 官方公开 API**，并附带 `isCorresponding` 通讯作者标记），返回精准年份、会议/期刊简称、**完整作者顺序**及位次标签（`SOLO` / `FIRST` / `LAST` / `MIDDLE`），遇到重名自动列出所有候选人与单位备注，彻底避免把合作挂名误判为本人主攻方向。
-   - **`cn_faculty_probe`**：面向 `people.ucas.edu.cn` / `*.edu.cn` / `*.cas.cn` / `*.ac.cn` 的定向师资检索与正文抓取，原生兼容 **UTF-8 与 GBK/GB18030** 中文高校老网页，自动抽取标准及混淆邮箱（`[at]` / `(at)` / `#`）、Google Scholar / DBLP / GitHub / 实验室链接与招生关键词，内置 SSRF 内网地址拦截。
+1. **原创 DSH 插件 + 零依赖 MCP Server + CLI（三合一形态，`v0.2.1` 四工具，全面兼容 DeepSeek Harness `0.2.1-rc.2` ～ `0.3.x` Native 与 PTC 工具注册表）**
+   - **`dblp_author_papers`**：直连 DBLP 官方免 Key API（限流/人机校验时自动无缝回退 **OpenAlex**），支持直接传 `openAlexId`/`orcid` 绕过 DBLP 校验、匹配历史机构 `affiliations`、遇到未命中消歧提示的重名时显式返回 `ambiguous: true`，并支持按 `LAST_OR_CORRESPONDING` / `LAST` / `CORRESPONDING` / `FIRST` 过滤（上限 100 篇）。
+   - **`cn_faculty_probe`**：面向 `people.ucas.edu.cn` / `*.edu.cn` / `*.cas.cn` / `*.ac.cn` 的严格限域师资检索（过滤站外杂链 + `www.bing.com` 自动回退）与 SSRF 防护抓取（UTF-8 与 GBK/GB18030 解码、邮箱与学术链接、团队/学生/校友子页链接 `teamLinks`、招生信号 `admissionSignals` 及去向/算力/联培信号 `studentSignals`）。
+   - **`advisor_student_audit`**：面向第二轮排雷的**多年期（默认 2021–2026）OpenAlex 学生轨迹与导师结构审计**——一次返回角色分布、年度顶会趋势、高频一作合作者清单（含 1 次批量 `/authors` 请求补齐已毕业一作最新机构）、高频资深合著者（拆出大团队实际带教层级）及前后半期研究主题演化。
+   - **`advisor_reputation_probe`**：面向第二轮排雷的公开口碑/毕业去向/学位论文定向检索引擎（知乎、GitHub、学位论文及中科院 `cas.cn` 专项检索），严格按导师中英文姓名过滤相关性并去重。
 2. **跨 Agent 搜索中台一键配置套件（`scripts/` + `templates/`）**
    - 一键为 `dsh`（`desktop` + `headless`）安装通用底座 `@fffangchenghao/dsh-web-search` 与本插件；
    - 一键在 `headless` 模式下启用已登录的 `deepseek-account`（补齐 `credentials` + `authorization` + `deepseek-account`），免配置额外 DeepSeek API Key；
@@ -85,14 +87,20 @@ dsh plugin --profile headless add @fffangchenghao/dsh-web-search dsh-search-brid
 ### 3. 独立命令行用法
 
 ```bash
-# 查 DBLP 作者论文及精确作者位次
-node bin/cli.mjs dblp "Xiaohu Zhou" --from 2025 --to 2026 --limit 10 --json
+# 查 DBLP/OpenAlex 论文及末位/通讯位次
+node bin/cli.mjs dblp "Xiaohu Zhou" --affiliation "Automation" --role LAST_OR_CORRESPONDING --from 2025 --to 2026 --limit 10 --json
 
-# 定向搜索高校 / 中科院师资页
+# 五年期学生轨迹、毕业去向与大组共导结构审计
+node bin/cli.mjs audit "Bohan Zhuang" --affiliation "Zhejiang" --from 2021 --to 2026 --json
+
+# 严格限域搜索高校 / 中科院师资页
 node bin/cli.mjs faculty search "中科院自动化所 周小虎" --domains people.ucas.edu.cn,ia.cas.cn --json
 
-# 抓取并结构化提取某导师公开主页（邮箱、学术链接、招生信号）
+# 抓取并结构化提取公开主页（邮箱、团队/学生子页、招生与去向信号）
 node bin/cli.mjs faculty extract "https://people.ucas.edu.cn/~xhz" --json
+
+# 定向检索导师口碑、毕业去向与学位论文答辩线索
+node bin/cli.mjs reputation "高飞" --institution "浙江大学" --english "Fei Gao" --json
 ```
 
 ### 4. Windows `DSH_HOME` 跨盘迁移修复

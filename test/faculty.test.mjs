@@ -95,3 +95,76 @@ test('SSRF protection blocks localhost, private IPs, and non-HTTP schemes', asyn
     /non-public/
   );
 });
+
+test('cnFacultyProbe search filters off-domain garbage and falls back to www.bing.com', async () => {
+  const cnGarbageHtml = `<html><body><ol id="b_results">
+    <li class="b_algo">
+      <h2><a href="https://www.bilibili.com/video/BV123">无关视频</a></h2>
+      <p>哔哩哔哩广告</p>
+    </li>
+    <li class="b_algo">
+      <h2><a href="https://baike.baidu.com/item/demo">百度百科</a></h2>
+      <p>百科词条</p>
+    </li>
+  </ol></body></html>`;
+  const wwwValidHtml = `<html><body><ol id="b_results">
+    <li class="b_algo">
+      <h2><a href="https://ia.cas.cn/rcdw/yjy/demo.html">周小虎 - 中国科学院自动化研究所</a></h2>
+      <p>研究员、博导，邮箱 xiaohu.zhou [at] ia.ac.cn</p>
+    </li>
+    <li class="b_algo">
+      <h2><a href="https://zhidao.baidu.com/question/1.html">混入的非域内链接</a></h2>
+      <p>应被过滤</p>
+    </li>
+  </ol></body></html>`;
+
+  const calls = [];
+  const fetchImpl = async url => {
+    calls.push(url);
+    if (url.startsWith('https://cn.bing.com/search')) return htmlResponse(cnGarbageHtml);
+    if (url.startsWith('https://www.bing.com/search')) {
+      assert.match(url, /ensearch=0/);
+      return htmlResponse(wwwValidHtml);
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const res = await cnFacultyProbe(
+    {mode: 'search', query: '周小虎 自动化所', domains: ['ia.cas.cn']},
+    {fetchImpl}
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(res.candidates.length, 1);
+  assert.equal(res.candidates[0].url, 'https://ia.cas.cn/rcdw/yjy/demo.html');
+  assert.deepEqual(res.candidates[0].emails, ['xiaohu.zhou@ia.ac.cn']);
+});
+
+test('cnFacultyProbe extract collects teamLinks and studentSignals cleanly', async () => {
+  const html = `<html><head><title>测试导师团队</title></head><body>
+    <nav>
+      <a href="#top">Back to top</a>
+      <a href="/members/students.html">组内学生与毕业去向</a>
+      <a href="https://example.edu.cn/alumni/">Alumni</a>
+      <a href="https://example.edu.cn/unrelated/news">新闻动态</a>
+    </nav>
+    <div>
+      <p>本组拥有近 400 张算力卡支持大模型训练。</p>
+      <p>2025届硕士毕业去向：ByteDance Seed、阿里云。</p>
+      <p>招收2028级直博生，可提供科研实习机会。</p>
+    </div>
+  </body></html>`;
+
+  const fetchImpl = async () => htmlResponse(html);
+  const lookupImpl = async () => [{address: '202.112.1.1', family: 4}];
+  const res = await cnFacultyProbe(
+    {mode: 'extract', url: 'https://example.edu.cn/faculty/demo.html'},
+    {fetchImpl, lookupImpl}
+  );
+  assert.deepEqual(res.teamLinks, [
+    'https://example.edu.cn/members/students.html',
+    'https://example.edu.cn/alumni/'
+  ]);
+  assert.ok(res.studentSignals.some(line => line.includes('400 张算力卡')));
+  assert.ok(res.studentSignals.some(line => line.includes('毕业去向')));
+  assert.ok(res.admissionSignals.some(line => line.includes('2028级直博生')));
+});
